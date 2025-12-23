@@ -1,0 +1,413 @@
+@page "/battery"
+@using Microsoft.Maui.Devices
+@implements IDisposable
+
+<style>
+    .battery-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .battery-icon-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2rem 0;
+    }
+    
+    .battery-icon {
+        width: 200px;
+        height: 100px;
+        border: 4px solid #333;
+        border-radius: 12px;
+        position: relative;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .battery-icon::after {
+        content: '';
+        position: absolute;
+        right: -12px;
+        top: 30px;
+        width: 8px;
+        height: 40px;
+        background: #333;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .battery-fill {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        bottom: 4px;
+        border-radius: 8px;
+        transition: width 0.5s ease, background 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .battery-percentage {
+        font-size: 3rem;
+        font-weight: 700;
+        text-align: center;
+        margin: 1rem 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .info-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    }
+    
+    .info-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .info-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #212529;
+    }
+    
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .progress-container {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+    }
+    
+    .progress-bar-custom {
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #e9ecef 0%, #dee2e6 100%);
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .progress-fill {
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 1rem;
+        color: white;
+        font-weight: 600;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+    
+    @@keyframes pulse {
+        0%%, 100%% {
+            opacity: 1;
+        }
+        50%% {
+            opacity: 0.7;
+        }
+    }
+</style>
+
+<div class="container battery-container mt-4 mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center mb-4">
+                <h1 class="display-4 fw-bold mb-2">Estado de la Batería</h1>
+                <p class="text-muted">Monitoreo en tiempo real del nivel y estado</p>
+            </div>
+            
+            <!-- Icono de Batería Visual -->
+            <div class="battery-icon-container">
+                <div class="battery-icon">
+                    <div class="battery-fill" style="width: @(Math.Max(0, Math.Min(100, batteryLevel)))%; background: @GetBatteryGradient();">
+                        @if (batteryLevel >= 20)
+                        {
+                            <span>@((int)batteryLevel)%</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Porcentaje Principal -->
+            <div class="battery-percentage @GetBatteryLevelTextClass()">
+                @((int)batteryLevel)%
+            </div>
+            
+            <!-- Tarjeta de Estado -->
+            <div class="info-card">
+                <div class="info-label">Estado Actual</div>
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="status-badge @GetBatteryStateBadgeClass() @(batteryState == BatteryState.Charging ? "pulse" : "")">
+                        <span>@GetBatteryStateIcon()</span>
+                        <span>@GetBatteryStateText()</span>
+                    </span>
+                    <div class="text-end">
+                        <div class="info-label">Fuente de Energía</div>
+                        <div class="info-value">@GetPowerSourceText()</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Barra de Progreso Mejorada -->
+            <div class="progress-container">
+                <div class="info-label mb-3">Nivel de Carga</div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: @(Math.Max(0, Math.Min(100, batteryLevel)))%; background: @GetBatteryGradient();">
+                        @if (batteryLevel > 10)
+                        {
+                            <span>@((int)batteryLevel)%</span>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small class="text-muted">0%</small>
+                    <small class="text-muted">50%</small>
+                    <small class="text-muted">100%</small>
+                </div>
+            </div>
+            
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">@((int)batteryLevel)%</div>
+                    <div class="stat-label">Nivel Actual</div>
+                </div>
+                <div class="stat-item" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="stat-value">@GetBatteryStateText()</div>
+                    <div class="stat-label">Estado</div>
+                </div>
+                <div class="stat-item" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="stat-value">@GetPowerSourceText()</div>
+                    <div class="stat-label">Fuente</div>
+                </div>
+            </div>
+            
+            <!-- Nota Informativa -->
+            <div class="alert alert-light border-0 shadow-sm mt-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <svg width="20" height="20" fill="currentColor" class="me-2 text-info" viewBox="0 0 16 16">
+                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                    </svg>
+                    <div>
+                        <strong>Actualización Automática</strong>
+                        <div class="small text-muted">Los datos se actualizan automáticamente cuando cambia el estado de la batería.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private double batteryLevel = 0;
+    private BatteryState batteryState = BatteryState.Unknown;
+    private BatteryPowerSource batteryPowerSource = BatteryPowerSource.Unknown;
+    private IBattery? battery;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        
+        // Obtener la instancia de Battery
+        // En .NET MAUI, la clase Battery expone una propiedad estática Default que devuelve IBattery
+        battery = Microsoft.Maui.Devices.Battery.Default;
+        
+        if (battery != null)
+        {
+            UpdateBatteryInfo();
+            battery.BatteryInfoChanged += OnBatteryInfoChanged;
+        }
+    }
+
+    private void OnBatteryInfoChanged(object? sender, BatteryInfoChangedEventArgs e)
+    {
+        batteryLevel = e.ChargeLevel * 100;
+        batteryState = e.State;
+        batteryPowerSource = e.PowerSource;
+        
+        // Notificar a Blazor que necesita actualizar la UI
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateBatteryInfo()
+    {
+        try
+        {
+            if (battery != null)
+            {
+                batteryLevel = battery.ChargeLevel * 100;
+                batteryState = battery.State;
+                batteryPowerSource = battery.PowerSource;
+            }
+        }
+        catch
+        {
+            // Si la batería no está disponible, mantener valores por defecto
+            batteryLevel = 0;
+            batteryState = BatteryState.Unknown;
+            batteryPowerSource = BatteryPowerSource.Unknown;
+        }
+    }
+
+    private string GetBatteryStateText()
+    {
+        return batteryState switch
+        {
+            BatteryState.Charging => "Cargando",
+            BatteryState.Discharging => "Descargando",
+            BatteryState.Full => "Completa",
+            BatteryState.NotCharging => "No Cargando",
+            BatteryState.NotPresent => "No Presente",
+            _ => "Desconocido"
+        };
+    }
+
+    private string GetBatteryGradient()
+    {
+        if (batteryLevel < 20)
+            return "linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)";
+        else if (batteryLevel < 50)
+            return "linear-gradient(135deg, #feca57 0%, #ff9ff3 100%)";
+        else
+            return "linear-gradient(135deg, #48dbfb 0%, #0abde3 100%)";
+    }
+
+    private string GetBatteryLevelClass()
+    {
+        if (batteryLevel < 20)
+            return "bg-danger";
+        else if (batteryLevel < 50)
+            return "bg-warning";
+        else
+            return "bg-success";
+    }
+
+    private string GetBatteryLevelTextClass()
+    {
+        if (batteryLevel < 20)
+            return "text-danger";
+        else if (batteryLevel < 50)
+            return "text-warning";
+        else
+            return "text-success";
+    }
+
+    private string GetBatteryStateBadgeClass()
+    {
+        return batteryState switch
+        {
+            BatteryState.Charging => "bg-success",
+            BatteryState.Discharging => "bg-warning text-dark",
+            BatteryState.Full => "bg-info",
+            BatteryState.NotCharging => "bg-secondary",
+            BatteryState.NotPresent => "bg-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetBatteryStateIcon()
+    {
+        return batteryState switch
+        {
+            BatteryState.Charging => "⚡",
+            BatteryState.Discharging => "🔋",
+            BatteryState.Full => "✅",
+            BatteryState.NotCharging => "⏸️",
+            BatteryState.NotPresent => "❌",
+            _ => "❓"
+        };
+    }
+
+    private string GetPowerSourceText()
+    {
+        return batteryPowerSource switch
+        {
+            BatteryPowerSource.AC => "Corriente AC",
+            BatteryPowerSource.Usb => "USB",
+            BatteryPowerSource.Wireless => "Inalámbrico",
+            BatteryPowerSource.Battery => "Batería",
+            _ => "Desconocido"
+        };
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (battery != null)
+            {
+                battery.BatteryInfoChanged -= OnBatteryInfoChanged;
+            }
+        }
+        catch
+        {
+            // Ignorar errores al desuscribirse
+        }
+    }
+}
+

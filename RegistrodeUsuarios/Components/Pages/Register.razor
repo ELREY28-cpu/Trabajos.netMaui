@@ -1,0 +1,239 @@
+@page "/register"
+@using RegistrodeUsuarios.Models
+@using RegistrodeUsuarios.Services
+@inject IUsuarioService UsuarioService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Registro de Usuario</PageTitle>
+
+<style>
+    .facebook-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1877f2 0%, #0d5dbf 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .facebook-form-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 432px;
+        padding: 24px;
+    }
+
+    .facebook-title {
+        font-size: 32px;
+        font-weight: 600;
+        color: #1877f2;
+        text-align: center;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+
+    .facebook-subtitle {
+        font-size: 15px;
+        color: #606770;
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .facebook-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 15px;
+        border: 1px solid #dddfe2;
+        border-radius: 6px;
+        background-color: #f5f6f7;
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+    }
+
+    .facebook-input:focus {
+        outline: none;
+        border-color: #1877f2;
+        background-color: white;
+    }
+
+    .facebook-input::placeholder {
+        color: #90949c;
+    }
+
+    .facebook-button {
+        width: 100%;
+        background-color: #42b72a;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-size: 18px;
+        font-weight: 600;
+        padding: 12px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-top: 8px;
+    }
+
+    .facebook-button:hover:not(:disabled) {
+        background-color: #36a420;
+    }
+
+    .facebook-button:disabled {
+        background-color: #c4c4c4;
+        cursor: not-allowed;
+    }
+
+    .facebook-button-primary {
+        background-color: #1877f2;
+    }
+
+    .facebook-button-primary:hover:not(:disabled) {
+        background-color: #166fe5;
+    }
+
+    .validation-message {
+        font-size: 13px;
+        color: #f02849;
+        margin-top: -8px;
+        margin-bottom: 8px;
+        padding-left: 2px;
+    }
+
+    .validation-summary {
+        background-color: #fff4e6;
+        border: 1px solid #ffd700;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: #f02849;
+    }
+</style>
+
+<div class="facebook-container">
+    <div class="facebook-form-card">
+        <h1 class="facebook-title">Crear cuenta nueva</h1>
+        <p class="facebook-subtitle">Es rápido y fácil.</p>
+
+        <EditForm Model="@usuario" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="validation-summary" />
+
+            <InputText id="nombre" 
+                      class="facebook-input" 
+                      @bind-Value="usuario.Nombre" 
+                      placeholder="Nombre completo" />
+            <ValidationMessage For="@(() => usuario.Nombre)" class="validation-message" />
+
+            <InputText id="email" 
+                      type="email" 
+                      class="facebook-input" 
+                      @bind-Value="usuario.Email" 
+                      placeholder="Correo electrónico" />
+            <ValidationMessage For="@(() => usuario.Email)" class="validation-message" />
+
+            <InputText id="contrasena" 
+                      type="password" 
+                      class="facebook-input" 
+                      @bind-Value="usuario.Contrasena" 
+                      placeholder="Contraseña nueva" />
+            <ValidationMessage For="@(() => usuario.Contrasena)" class="validation-message" />
+
+            <button type="submit" class="facebook-button facebook-button-primary" disabled="@isSubmitting">
+                @if (isSubmitting)
+                {
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    <span>Registrando...</span>
+                }
+                else
+                {
+                    <span>Registrarse</span>
+                }
+            </button>
+        </EditForm>
+    </div>
+</div>
+
+@if (showSuccessAlert)
+{
+    <div class="position-fixed top-0 start-50 translate-middle-x mt-3" style="z-index: 1050; width: 90%; max-width: 432px;">
+        <div style="background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1); padding: 20px; position: relative;">
+            <button type="button" 
+                    style="position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 20px; cursor: pointer; color: #606770; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"
+                    @onclick="CerrarAlerta"
+                    aria-label="Cerrar">
+                ×
+            </button>
+            <div style="color: #42b72a; font-size: 48px; text-align: center; margin-bottom: 12px;">✓</div>
+            <h4 style="color: #1c1e21; font-size: 20px; font-weight: 600; text-align: center; margin-bottom: 12px;">
+                ¡Registro Exitoso!
+            </h4>
+            <p style="color: #606770; font-size: 15px; text-align: center; margin-bottom: 8px;">
+                El usuario <strong style="color: #1c1e21;">@nombreRegistrado</strong> ha sido registrado correctamente.
+            </p>
+            <div style="border-top: 1px solid #dadde1; margin: 16px 0;"></div>
+            <p style="color: #606770; font-size: 13px; text-align: center; margin: 0;">
+                <strong style="color: #1c1e21;">Email:</strong> @emailRegistrado<br>
+                <strong style="color: #1c1e21;">Fecha:</strong> @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+            </p>
+        </div>
+    </div>
+}
+
+@code {
+    private Usuario usuario = new();
+    private bool isSubmitting = false;
+    private bool showSuccessAlert = false;
+    private string? nombreRegistrado;
+    private string? emailRegistrado;
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+        
+        try
+        {
+            var resultado = await UsuarioService.RegistrarUsuarioAsync(usuario);
+            
+            if (resultado)
+            {
+                // Guardar los datos antes de limpiar el formulario
+                nombreRegistrado = usuario.Nombre;
+                emailRegistrado = usuario.Email;
+                
+                showSuccessAlert = true;
+                usuario = new Usuario(); // Limpiar el formulario
+                
+                // Auto-cerrar la alerta después de 5 segundos
+                await Task.Delay(5000);
+                if (showSuccessAlert)
+                {
+                    showSuccessAlert = false;
+                    StateHasChanged();
+                }
+            }
+            else
+            {
+                // Mostrar error si el email ya existe
+                await JSRuntime.InvokeVoidAsync("alert", "El email ya está registrado. Por favor, use otro email.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al registrar usuario: {ex.Message}");
+        }
+        finally
+        {
+            isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void CerrarAlerta()
+    {
+        showSuccessAlert = false;
+    }
+}
+

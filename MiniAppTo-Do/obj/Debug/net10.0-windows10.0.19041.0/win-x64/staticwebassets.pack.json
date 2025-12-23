@@ -1,0 +1,57 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\Usuario\\.nuget\\packages\\microsoft.aspnetcore.components.webview\\10.0.0\\staticwebassets\\blazor.modules.json",
+      "PackagePath": "staticwebassets\\_framework\\blazor.modules.json"
+    },
+    {
+      "Id": "C:\\Users\\Usuario\\.nuget\\packages\\microsoft.aspnetcore.components.webview\\10.0.0\\staticwebassets\\blazor.webview.js",
+      "PackagePath": "staticwebassets\\_framework\\blazor.webview.js"
+    },
+    {
+      "Id": "C:\\xampp\\htdocs\\trabajos practicos\\MiniAppTo-Do\\obj\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\scopedcss\\bundle\\MiniAppTo-Do.styles.css",
+      "PackagePath": "staticwebassets\\MiniAppTo-Do.styles.css"
+    },
+    {
+      "Id": "C:\\xampp\\htdocs\\trabajos practicos\\MiniAppTo-Do\\wwwroot\\app.css",
+      "PackagePath": "staticwebassets\\app.css"
+    },
+    {
+      "Id": "C:\\xampp\\htdocs\\trabajos practicos\\MiniAppTo-Do\\wwwroot\\index.html",
+      "PackagePath": "staticwebassets\\index.html"
+    },
+    {
+      "Id": "C:\\xampp\\htdocs\\trabajos practicos\\MiniAppTo-Do\\wwwroot\\js\\localStorage.js",
+      "PackagePath": "staticwebassets\\js\\localStorage.js"
+    },
+    {
+      "Id": "C:\\xampp\\htdocs\\trabajos practicos\\MiniAppTo-Do\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\xampp\\htdocs\\trabajos practicos\\MiniAppTo-Do\\wwwroot\\lib\\bootstrap\\dist\\css\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\lib\\bootstrap\\dist\\css\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "obj\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\staticwebassets\\msbuild.MiniAppTo-Do.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+    },
+    {
+      "Id": "obj\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\staticwebassets\\msbuild.MiniAppTo-Do.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\staticwebassets\\msbuild.build.MiniAppTo-Do.props",
+      "PackagePath": "build\\MiniAppTo-Do.props"
+    },
+    {
+      "Id": "obj\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\staticwebassets\\msbuild.buildMultiTargeting.MiniAppTo-Do.props",
+      "PackagePath": "buildMultiTargeting\\MiniAppTo-Do.props"
+    },
+    {
+      "Id": "obj\\Debug\\net10.0-windows10.0.19041.0\\win-x64\\staticwebassets\\msbuild.buildTransitive.MiniAppTo-Do.props",
+      "PackagePath": "buildTransitive\\MiniAppTo-Do.props"
+    }
+  ],
+  "ElementsToRemove": []
+}
